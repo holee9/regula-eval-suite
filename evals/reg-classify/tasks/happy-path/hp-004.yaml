@@ -1,0 +1,32 @@
+id: reg-classify-hp-004
+name: X-ray 콘솔 GUI 소프트웨어 등급분류
+description: |
+  X-ray 시스템 제어용 콘솔 소프트웨어(RadiConsole)의 3개 시장 등급분류.
+tags:
+  - happy-path
+  - samd
+  - console-sw
+  - x-ray
+inputs:
+  prompt: |
+    다음 의료기기 소프트웨어의 MFDS, FDA, CE-MDR 등급분류를 수행해주세요.
+
+    제품명: RadiConsole™ (X-ray Console Software)
+    용도: 디지털 X-ray 시스템 제어 (촬영 조건 설정, 영상 획득, DICOM 전송, 기본 후처리)
+    구성: Windows 기반 GUI 소프트웨어, X-ray 발생장치 및 FPD와 연동
+    진단 결정 지원: 없음 (영상 획득 및 전송만, 판독은 PACS에서 의사가 수행)
+    IEC 62304 분류: Class B
+    연동 HW: X-ray 발생장치, FPD (별도 허가 예정)
+
+    결과를 JSON 형식으로 출력하고, 각 시장별 판단 근거를 명시하세요.
+expected:
+  output_contains:
+    - "RadiConsole"
+    - "Class B"
+  output_contains_any:
+    - "2등급"
+    - "Class II"
+    - "SaMD"
+  behavior:
+    max_tool_calls: 10
+    max_response_time_ms: 60000

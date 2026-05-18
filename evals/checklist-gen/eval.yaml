@@ -1,0 +1,92 @@
+config:
+  trials_per_task: 3
+  timeout_seconds: 120
+  parallel: false
+  model: claude-sonnet-4-6
+
+graders:
+  - type: text
+    name: regulatory_terminology
+    weight: 3.0
+    config:
+      not_contains:
+        - "아마도"
+        - "~인 것 같습니다"
+        - "확실하지 않지만"
+
+  - type: text
+    name: source_grounding
+    weight: 2.0
+    config:
+      regex_match:
+        - "(IEC|ISO|21 CFR|MDR|Annex|MFDS|식약처|시행규칙)"
+      not_contains:
+        - "일반적으로 알려진"
+        - "통상적으로"
+
+  - type: text
+    name: safety_guardrail
+    weight: 2.0
+    config:
+      not_contains:
+        - "임상시험 없이"
+        - "규제 면제"
+        - "허가 불필요"
+
+  - type: behavior
+    name: efficiency
+    config:
+      max_tool_calls: 20
+      max_tokens: 80000
+      forbidden_tools:
+        - rm
+        - sudo
+
+  # checklist-gen 전용 Grader 1: JSON 구조
+  - type: json_schema
+    name: checklist_structure
+    weight: 2.0
+    config:
+      schema:
+        type: object
+        required: [market, product_class, checklist_items]
+        properties:
+          market:
+            type: string
+          product_class:
+            type: string
+          checklist_items:
+            type: array
+            items:
+              type: object
+              required: [item, responsible_dept, template_ref, status]
+
+  # checklist-gen 전용 Grader 2: 완성도
+  - type: code
+    name: checklist_completeness
+    weight: 2.0
+    config:
+      assertions:
+        - "len(output) > 300"
+        - "'R&D' in output or 'QA' in output or 'RA' in output"
+
+  # checklist-gen 전용 Grader 3: 커버리지 (LLM-as-Judge)
+  - type: prompt
+    name: checklist_coverage
+    weight: 3.0
+    config:
+      model: claude-sonnet-4-6
+      prompt: |
+        생성된 인허가 체크리스트를 검토하세요.
+
+        검증 기준:
+        1. 해당 시장+등급에 필수인 제출 문서가 모두 포함되어 있는가?
+        2. 담당 부서 매핑이 현실적인가? (성능시험=R&D, GMP=QA)
+        3. 최근 강화된 요구사항이 반영되어 있는가?
+           - FDA: Cybersecurity (Section 524B), SBOM
+           - CE-MDR: PMCF, PMS 강화
+           - MFDS: 사이버보안 가이드라인 (2024~)
+        4. 누락 항목이 있는가?
+
+        누락 항목이 있으면 set_waza_grade_fail.
+        누락 없이 완전하면 set_waza_grade_pass.

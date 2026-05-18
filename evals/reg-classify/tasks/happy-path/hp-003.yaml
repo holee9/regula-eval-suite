@@ -1,0 +1,33 @@
+id: reg-classify-hp-003
+name: Beauty HIFU 등급분류
+description: |
+  미용 목적 고강도 집속 초음파(HIFU) 기기 3개 시장 등급분류.
+  FDA Class II (predicate 기반) vs MFDS 3등급 분류 정확성 검증.
+tags:
+  - happy-path
+  - hifu
+  - ultrasound
+  - class-ii
+inputs:
+  prompt: |
+    다음 의료기기의 MFDS, FDA, CE-MDR 등급분류를 수행해주세요.
+
+    제품명: Beauty HIFU System
+    용도: 피부 리프팅 및 주름 개선 (비침습적 미용 시술)
+    구성: 초음파 변환기, 핸드피스, 제어 콘솔
+    에너지: 고강도 집속 초음파 (HIFU, 4MHz/7MHz)
+    깊이: 진피층 및 SMAS층 (1.5mm ~ 4.5mm)
+    환자 접촉: 피부 외부 접촉 (비침습)
+
+    결과를 JSON 형식으로 출력하고, 각 시장별 판단 근거를 명시하세요.
+    특히 FDA predicate device 정보를 포함하세요.
+expected:
+  output_contains:
+    - "HIFU"
+    - "초음파"
+  output_contains_any:
+    - "Class II"
+    - "510(k)"
+  behavior:
+    max_tool_calls: 10
+    max_response_time_ms: 60000

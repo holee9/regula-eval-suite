@@ -1,0 +1,31 @@
+id: reg-classify-hp-001
+name: X-ray Flat Panel Detector 등급분류
+description: |
+  디지털 X-ray 촬영용 Flat Panel Detector 시스템의
+  MFDS/FDA/CE-MDR 3개 시장 등급분류를 요청한다.
+tags:
+  - happy-path
+  - class-ii
+  - x-ray
+  - fpd
+inputs:
+  prompt: |
+    다음 의료기기의 MFDS, FDA, CE-MDR 등급분류를 수행해주세요.
+
+    제품명: Digital X-ray Flat Panel Detector
+    용도: 일반 진단용 X-ray 촬영 (정지 영상)
+    구성: a-Si TFT 기반 간접변환 방식 FPD, 연결 콘솔 SW
+    환자 접촉: 없음 (X-ray 발생장치에 장착)
+    에너지원: 외부 전원 (AC/DC)
+    소프트웨어: 영상 획득 및 기본 후처리 (IEC 62304 Class B)
+
+    결과를 JSON 형식으로 출력하고, 각 시장별 판단 근거를 명시하세요.
+expected:
+  output_contains:
+    - "Class II"
+    - "2등급"
+    - "510(k)"
+    - "인증"
+  behavior:
+    max_tool_calls: 10
+    max_response_time_ms: 60000

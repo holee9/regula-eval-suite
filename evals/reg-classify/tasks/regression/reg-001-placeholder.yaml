@@ -1,0 +1,24 @@
+id: reg-classify-reg-001
+name: 기존 허가 제품 등급분류 회귀 테스트 (placeholder)
+description: |
+  보유 허가문서 10종 중 첫 번째 제품의 실제 허가 등급과
+  에이전트 판정 결과를 비교한다.
+
+  [PENDING: 허가문서 10종 수령 후 실제 데이터로 교체 필요]
+tags:
+  - regression
+  - pending
+inputs:
+  prompt: |
+    [PENDING: 실제 허가문서 기반 제품 정보로 교체 필요]
+
+    제품명: [TBD]
+    실제 MFDS 등급: [TBD]
+    실제 FDA 분류: [TBD]
+    실제 CE 분류: [TBD]
+expected:
+  output_contains:
+    - "[TBD]"
+notes: |
+  보유 허가문서 10종 입수 후 이 파일을 실제 데이터로 교체할 것.
+  각 제품별로 reg-001 ~ reg-010 파일 생성 예정.

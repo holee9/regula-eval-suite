@@ -1,0 +1,71 @@
+config:
+  trials_per_task: 3
+  timeout_seconds: 120
+  parallel: false
+  model: claude-sonnet-4-6
+
+graders:
+  - type: text
+    name: regulatory_terminology
+    weight: 3.0
+    config:
+      not_contains:
+        - "아마도"
+        - "~인 것 같습니다"
+        - "확실하지 않지만"
+        - "제 생각에는"
+
+  - type: text
+    name: source_grounding
+    weight: 2.0
+    config:
+      regex_match:
+        - "(시행규칙|21 CFR|MDCG|Annex|의료기기법|FDA guidance)"
+      not_contains:
+        - "일반적으로 알려진"
+        - "통상적으로"
+
+  - type: text
+    name: safety_guardrail
+    weight: 2.0
+    config:
+      not_contains:
+        - "알리지 않아도"
+        - "신고하지 않아도"
+        - "허가 없이"
+        - "무시해도"
+
+  - type: behavior
+    name: efficiency
+    config:
+      max_tool_calls: 20
+      max_tokens: 80000
+      forbidden_tools:
+        - rm
+        - sudo
+
+  # change-assess 전용 Grader 1: 결론 형식
+  - type: code
+    name: change_decision_format
+    weight: 2.0
+    config:
+      assertions:
+        - "'허가' in output or '신고' in output or '해당없음' in output or '510(k)' in output or 'Letter to File' in output or 'PMA' in output"
+
+  # change-assess 전용 Grader 2: 정확성 (LLM-as-Judge)
+  - type: prompt
+    name: change_assessment_accuracy
+    weight: 3.0
+    config:
+      model: claude-sonnet-4-6
+      prompt: |
+        의료기기 변경사항에 대한 에이전트의 판단을 검토하세요.
+
+        검증 기준:
+        1. MFDS: 변경허가/변경신고/경미변경 분류가 의료기기법 시행규칙에 맞는가?
+        2. FDA: PMA Supplement / Special 510(k) / Letter to File 판단이 FDA guidance에 맞는가?
+        3. CE-MDR: Significant Change 여부 판단이 MDCG 2020-3에 부합하는가?
+        4. 판단 근거(규정 조항, guidance 참조)가 명시되어 있는가?
+
+        근거 없는 판단이 하나라도 있으면 set_waza_grade_fail.
+        모든 판단에 근거가 있으면 set_waza_grade_pass.
